@@ -1,7 +1,7 @@
 ---
 name: teach-the-agent
 description: >-
-  Role-reversal learning (Feynman / protege method) where the agent briefly
+  Role-reversal learning inspired by the (Feynman/protégé) method where the agent briefly
   seeds a topic the user does not know well, then switches roles so the user
   spends the majority of the session teaching the topic back while the agent
   acts as a sharp, curious student. Use when the user wants to switch roles,
@@ -10,6 +10,8 @@ description: >-
 ---
 
 # Teach the Agent (Role-Switch Learning)
+
+*Inspired by the (Feynman/protégé) method.*
 
 ## Objective
 
