@@ -27,7 +27,7 @@ Query the local SQLite databases in read-only mode (`sqlite3 -readonly` or Pytho
 - **Core tables:** `chat`, `message`, `handle`, `chat_message_join`, `chat_handle_join`.
 - **Timestamps:** `message.date` uses Apple Cocoa nanoseconds; convert to Unix epoch via `date / 1000000000 + 978307200`.
 - **Message body fallback:** Recent macOS versions often leave `message.text` as `NULL` and store text in `message.attributedBody` (`NSAttributedString` typedstream BLOB). Decode `attributedBody` whenever `text` is null or empty.
-- **Filter non-replies & handle reactions:** Exclude system/group events (`item_type != 0`), **incoming** tapbacks/reactions (`is_from_me = 0 AND associated_message_type != 0`), and tapback removals (`associated_message_type BETWEEN 3000 AND 3007`) as triggers awaiting a reply. **Count your outgoing reactions as responses:** an outgoing added tapback (`is_from_me = 1 AND associated_message_type BETWEEN 2000 AND 2007`) after the other person's latest message counts as having replied (unless a newer incoming message follows it). Skip `is_spam = 1` and `chat.is_blackholed = 1` unless explicitly requested.
+- **Filter non-replies & handle reactions:** Exclude system/group events (`item_type != 0`), **incoming** tapbacks/reactions (`is_from_me = 0 AND associated_message_type != 0`), and tapback removals (`associated_message_type BETWEEN 3000 AND 3007`) as triggers awaiting a reply. **Count your outgoing reactions as responses:** an outgoing added tapback (`is_from_me = 1 AND associated_message_type BETWEEN 2000 AND 2007`) after the other person's latest message counts as having replied (unless a newer incoming message follows it). Skip `is_spam = 1`, `chat.is_blackholed = 1`, `chat.is_archived = 1`, and `chat.is_filtered = 1` unless explicitly requested.
 - **Unread / unreplied condition:** Surface chats where either an incoming real message is unread (`is_from_me = 0 AND is_read = 0 AND associated_message_type = 0`) or the latest qualifying event in the chat (normal messages plus your outgoing tapbacks `2000–2007`) has `is_from_me = 0`. Include both 1:1 chats and group chats (`chat.display_name` or participant list).
 - **Contact lookup:** Resolve phone numbers and emails (`handle.id`) against macOS Contacts (`~/Library/Application Support/AddressBook/**/AddressBook-v22.abcddb` tables `ZABCDRECORD`, `ZABCDPHONENUMBER`, `ZABCDEMAILADDRESS`) when available.
 
@@ -35,14 +35,16 @@ Query the local SQLite databases in read-only mode (`sqlite3 -readonly` or Pytho
 
 - **Core tables:** `ZWACHATSESSION` and `ZWAMESSAGE` (`ZWAMESSAGE.ZCHATSESSION = ZWACHATSESSION.Z_PK`).
 - **Timestamps:** `ZMESSAGEDATE` uses Apple CoreData seconds; convert to Unix epoch via `ZMESSAGEDATE + 978307200`.
-- **Scope & filtering:** Include 1:1 DMs (`ZSESSIONTYPE = 0`) and group chats (`ZSESSIONTYPE = 1`). Exclude hidden or removed chats (`ZHIDDEN = 1` or `ZREMOVED = 1`) and system group events (`ZGROUPEVENTTYPE != 0`).
+- **Scope & filtering:** Include 1:1 DMs (`ZSESSIONTYPE = 0`) and group chats (`ZSESSIONTYPE = 1`). Exclude hidden, removed, or archived chats (`ZHIDDEN = 1`, `ZREMOVED = 1`, or `ZARCHIVED = 1`) and system group events (`ZGROUPEVENTTYPE != 0`).
 - **Unread / unreplied condition:** Surface sessions where `ZUNREADCOUNT > 0` or the latest non-system message has `ZISFROMME = 0`. Ignore incoming reactions as triggers awaiting a reply, and count your outgoing reactions as having responded. Use `ZPARTNERNAME` / `ZCONTACTJID` for thread identity and `ZPUSHNAME` / `ZFROMJID` for group senders.
 
 ## Workflow
 
 ### 1. Scan & Triage Threads
 
-Identify all active unread or unreplied threads across iMessage and WhatsApp, ordered by most recent activity (flagging explicitly unread threads first). Note when a group chat message is general chatter versus directed at or relevant to the user.
+Identify active unread or unreplied threads across iMessage and WhatsApp that genuinely need a human reply or decision, ordered by most recent activity (flagging explicitly unread threads first). Note when a group chat message is general chatter versus directed at or relevant to the user.
+
+**Suppress non-actionable noise completely:** Silently skip spam, phishing, advertising/promotional texts, automated alerts/2FA/OTPs/shortcodes, and naturally closed threads (e.g., last message is `"ok"`, `"thanks"`, `"sounds good"` with nothing open). Do **not** print, list, or summarize ignored spam, alerts, promos, or closed threads in the response unless the user explicitly asks for them.
 
 ### 2. Read At Least 10 Messages of Context
 
