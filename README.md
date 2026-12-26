@@ -24,6 +24,7 @@ npx skills add 123tervil/tervils-agent-skills@call-me-out
 | :--- | :--- |
 | [`call-me-out`](./skills/call-me-out/SKILL.md) | Non-sycophantic critique that identifies factual errors, logical flaws, contradictions, mistaken assumptions, and mediocrity, and structures multi-decision choices into decision points and recommendations. |
 | [`kill-the-purple-prose`](./skills/kill-the-purple-prose/SKILL.md) | Plain-style editor that strips ornate, melodramatic, adjective/adverb-bloated, and thesaurus-heavy writing ("purple prose") down to concrete, direct prose without losing precision. |
+| [`scan-personal-messages`](./skills/scan-personal-messages/SKILL.md) | Read-only triage of iMessage and WhatsApp (DMs and group chats) for unread/unreplied threads, pulling 10+ messages of context, matching your texting voice from sent messages, and returning decision points, recommendations, and draft replies. |
 | [`teach-the-agent`](./skills/teach-the-agent/SKILL.md) | Role-reversal learning inspired by the (Feynman/protégé) method: brief foundational primer first, then the user spends ~80% of the session teaching the topic back while the agent probes as a sharp student. |
 
 > **Note on always-on vs. on-demand behavior:** Skills are loaded on demand when triggered by context or explicit invocation. If you want a skill like `call-me-out` enforced on every turn, paste its body into your global system instructions (`GEMINI.md`, `AGENTS.md`, or custom instructions).
