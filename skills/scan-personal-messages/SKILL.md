@@ -27,8 +27,8 @@ Query the local SQLite databases in read-only mode (`sqlite3 -readonly` or Pytho
 - **Core tables:** `chat`, `message`, `handle`, `chat_message_join`, `chat_handle_join`.
 - **Timestamps:** `message.date` uses Apple Cocoa nanoseconds; convert to Unix epoch via `date / 1000000000 + 978307200`.
 - **Message body fallback:** Recent macOS versions often leave `message.text` as `NULL` and store text in `message.attributedBody` (`NSAttributedString` typedstream BLOB). Decode `attributedBody` whenever `text` is null or empty.
-- **Filter non-replies:** Exclude tapbacks/reactions (`associated_message_type != 0`) and system/group events (`item_type != 0`) when checking whether a thread is awaiting a reply. Skip `is_spam = 1` and `chat.is_blackholed = 1` unless explicitly requested.
-- **Unread / unreplied condition:** Surface chats where either an incoming message is unread (`is_from_me = 0 AND is_read = 0`) or the latest real message in the chat is incoming (`is_from_me = 0`). Include both 1:1 chats and group chats (`chat.display_name` or participant list).
+- **Filter non-replies & handle reactions:** Exclude system/group events (`item_type != 0`), **incoming** tapbacks/reactions (`is_from_me = 0 AND associated_message_type != 0`), and tapback removals (`associated_message_type BETWEEN 3000 AND 3007`) as triggers awaiting a reply. **Count your outgoing reactions as responses:** an outgoing added tapback (`is_from_me = 1 AND associated_message_type BETWEEN 2000 AND 2007`) after the other person's latest message counts as having replied (unless a newer incoming message follows it). Skip `is_spam = 1` and `chat.is_blackholed = 1` unless explicitly requested.
+- **Unread / unreplied condition:** Surface chats where either an incoming real message is unread (`is_from_me = 0 AND is_read = 0 AND associated_message_type = 0`) or the latest qualifying event in the chat (normal messages plus your outgoing tapbacks `2000–2007`) has `is_from_me = 0`. Include both 1:1 chats and group chats (`chat.display_name` or participant list).
 - **Contact lookup:** Resolve phone numbers and emails (`handle.id`) against macOS Contacts (`~/Library/Application Support/AddressBook/**/AddressBook-v22.abcddb` tables `ZABCDRECORD`, `ZABCDPHONENUMBER`, `ZABCDEMAILADDRESS`) when available.
 
 ### 2. WhatsApp (`~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite`)
@@ -36,7 +36,7 @@ Query the local SQLite databases in read-only mode (`sqlite3 -readonly` or Pytho
 - **Core tables:** `ZWACHATSESSION` and `ZWAMESSAGE` (`ZWAMESSAGE.ZCHATSESSION = ZWACHATSESSION.Z_PK`).
 - **Timestamps:** `ZMESSAGEDATE` uses Apple CoreData seconds; convert to Unix epoch via `ZMESSAGEDATE + 978307200`.
 - **Scope & filtering:** Include 1:1 DMs (`ZSESSIONTYPE = 0`) and group chats (`ZSESSIONTYPE = 1`). Exclude hidden or removed chats (`ZHIDDEN = 1` or `ZREMOVED = 1`) and system group events (`ZGROUPEVENTTYPE != 0`).
-- **Unread / unreplied condition:** Surface sessions where `ZUNREADCOUNT > 0` or the latest non-system message has `ZISFROMME = 0`. Use `ZPARTNERNAME` / `ZCONTACTJID` for thread identity and `ZPUSHNAME` / `ZFROMJID` for group senders.
+- **Unread / unreplied condition:** Surface sessions where `ZUNREADCOUNT > 0` or the latest non-system message has `ZISFROMME = 0`. Ignore incoming reactions as triggers awaiting a reply, and count your outgoing reactions as having responded. Use `ZPARTNERNAME` / `ZCONTACTJID` for thread identity and `ZPUSHNAME` / `ZFROMJID` for group senders.
 
 ## Workflow
 
