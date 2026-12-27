@@ -33,6 +33,7 @@ Query the local SQLite databases in read-only mode (`sqlite3 -readonly` or Pytho
 
 ### 2. WhatsApp (`~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite`)
 
+- **Open & sync WhatsApp first:** WhatsApp Desktop only updates `ChatStorage.sqlite` while the app is running. Before querying WhatsApp, check if it is running (`pgrep -f "WhatsApp.app/Contents/MacOS/WhatsApp"`); if not, launch it (`open -g -a WhatsApp`, or `open -a WhatsApp`) and wait ~5–10 seconds for `ChatStorage.sqlite` / `ChatStorage.sqlite-wal` to sync new messages before reading. If WhatsApp is not installed or not logged in, report that gap clearly.
 - **Core tables:** `ZWACHATSESSION` and `ZWAMESSAGE` (`ZWAMESSAGE.ZCHATSESSION = ZWACHATSESSION.Z_PK`).
 - **Timestamps:** `ZMESSAGEDATE` uses Apple CoreData seconds; convert to Unix epoch via `ZMESSAGEDATE + 978307200`.
 - **Scope & filtering:** Include 1:1 DMs (`ZSESSIONTYPE = 0`) and group chats (`ZSESSIONTYPE = 1`). Exclude hidden, removed, or archived chats (`ZHIDDEN = 1`, `ZREMOVED = 1`, or `ZARCHIVED = 1`) and system group events (`ZGROUPEVENTTYPE != 0`).

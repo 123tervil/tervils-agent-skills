@@ -1,9 +1,9 @@
 ---
-name: recommendations-and-decision-points
-description: Turns a report, thread or long context into glanceable yes/no decisions with recommendations. Use for /recommendations-and-decision-points, or "what are the decision points and what do you recommend?"
+name: decision-points-and-recommendations
+description: Turns a report, thread or long context into glanceable yes/no decisions with recommendations. Use for /decision-points-and-recommendations, or "what are the decision points and what do you recommend?"
 ---
 
-# Recommendations and decision points
+# Decision points and recommendations
 
 The reader wants to decide, not read. Turn the context at hand (a report, thread, file or the conversation so far) into the decisions they need to make, each answerable with yes or no at a glance. This works in any domain.
 
