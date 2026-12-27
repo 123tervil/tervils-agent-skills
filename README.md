@@ -23,6 +23,7 @@ npx skills add 123tervil/tervils-agent-skills@call-me-out
 | Skill | Purpose |
 | :--- | :--- |
 | [`call-me-out`](./skills/call-me-out/SKILL.md) | Non-sycophantic critique that identifies factual errors, logical flaws, contradictions, mistaken assumptions, and mediocrity, and structures multi-decision choices into decision points and recommendations. |
+| [`cherry-pick-google-task`](./skills/cherry-pick-google-task/SKILL.md) | Reads all open Google Tasks, picks the highest-confidence task the agent can finish with minimal input plus four runners-up, and starts only after approval. |
 | [`decision-points-and-recommendations`](./skills/decision-points-and-recommendations/SKILL.md) | Turns a report, thread, or long context into up to 5 glanceable yes/no decisions with short recommendations and concise context. |
 | [`kill-the-purple-prose`](./skills/kill-the-purple-prose/SKILL.md) | Plain-style editor that strips ornate, melodramatic, adjective/adverb-bloated, and thesaurus-heavy writing ("purple prose") down to concrete, direct prose without losing precision. |
 | [`scan-personal-messages`](./skills/scan-personal-messages/SKILL.md) | Read-only triage of iMessage and WhatsApp (DMs and group chats) for unread/unreplied threads, pulling 10+ messages of context, matching your texting voice from sent messages, and returning decision points, recommendations, and draft replies. |
